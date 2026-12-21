@@ -2,6 +2,7 @@
 
 namespace App\Service;
 
+use App\DTO\CatalogStatsDTO;
 use App\DTO\DashboardStatsDTO;
 use App\Repository\BookRepository;
 use App\Repository\CategoryRepository;
@@ -14,6 +15,31 @@ class StatisticsService
         private readonly CategoryRepository $categoryRepository,
         private readonly UserRepository $userRepository,
     ) {}
+
+    /**
+     * Calcule les indicateurs du catalogue exposés par l'API `GET /api/stats`.
+     *
+     * Les totaux sont convertis en entiers (le SGBD peut les renvoyer en chaîne)
+     * pour que le contrat JSON soit stable.
+     *
+     * @param int $topAuthorsLimit Nombre maximum d'auteurs dans le classement
+     */
+    public function getCatalogStats(int $topAuthorsLimit = 5): CatalogStatsDTO
+    {
+        return new CatalogStatsDTO(
+            generatedAt: new \DateTimeImmutable(),
+            totalBooks: $this->bookRepository->countBooks(),
+            totalCategories: $this->categoryRepository->count([]),
+            booksByCategory: array_map(
+                static fn (array $row): array => ['category' => (string) $row['category'], 'total' => (int) $row['total']],
+                $this->bookRepository->findCategoryDistribution(),
+            ),
+            topAuthors: array_map(
+                static fn (array $row): array => ['author' => (string) $row['author'], 'total' => (int) $row['total']],
+                $this->bookRepository->findTopAuthors($topAuthorsLimit),
+            ),
+        );
+    }
 
     public function getDashboardStats(): DashboardStatsDTO
     {
