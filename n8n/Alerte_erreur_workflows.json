@@ -1,0 +1,61 @@
+{
+  "name": "Alerte erreur workflows",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "422e25f3-653a-4777-999e-8af7fbb38497",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@library.test",
+        "toEmail": "equipe-technique@library.test",
+        "subject": "=[ERREUR] Workflow en échec : {{ $json.workflow.name }}",
+        "emailFormat": "text",
+        "text": "=Un workflow n8n a échoué.\n\nWorkflow : {{ $json.workflow.name }}\nDernier nœud exécuté : {{ $json.execution.lastNodeExecuted }}\nMessage d'erreur : {{ $json.execution.error.message }}\nExécution : {{ $json.execution.url }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "db60e8ba-0f65-472d-a7e8-49e9158be4c6",
+      "name": "Send an Email",
+      "credentials": {
+        "smtp": {
+          "id": "PX4y9infAGie9K9d",
+          "name": "Mailpit local"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}
