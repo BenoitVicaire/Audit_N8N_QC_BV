@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Rapport hebdomadaire de la bibliothèque</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f5f9;">
+<!-- Texte d'aperçu affiché par les clients mail à côté de l'objet -->
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#f1f5f9;">{{ $json.body.totalBooks }} livres, {{ $json.body.totalCategories }} catégories : le point de la semaine sur le catalogue.</div>
+
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f5f9;">
+<tr><td align="center" style="padding:32px 12px;">
+
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:12px;border:1px solid #e2e8f0;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#0f172a;">
+
+    <!-- En-tête -->
+    <tr><td style="background-color:#3730a3;border-radius:12px 12px 0 0;padding:32px 36px;">
+      <div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#c7d2fe;font-weight:bold;">Library</div>
+      <div style="font-size:26px;line-height:32px;font-weight:bold;color:#ffffff;padding-top:6px;">Rapport hebdomadaire du catalogue</div>
+      <div style="font-size:14px;color:#c7d2fe;padding-top:8px;">{{ DateTime.fromISO($json.body.generatedAt).setZone('Europe/Paris').setLocale('fr').toFormat("cccc d LLLL yyyy 'à' HH'h'mm") }}</div>
+    </td></tr>
+
+    <!-- Chiffres clés -->
+    <tr><td style="padding:28px 36px 8px 36px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        <tr>
+          <td width="48%" align="center" style="background-color:#eef2ff;border-radius:10px;padding:22px 8px;">
+            <div style="font-size:40px;line-height:44px;font-weight:bold;color:#3730a3;">{{ $json.body.totalBooks }}</div>
+            <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#64748b;padding-top:4px;">Livres</div>
+          </td>
+          <td width="4%">&nbsp;</td>
+          <td width="48%" align="center" style="background-color:#eef2ff;border-radius:10px;padding:22px 8px;">
+            <div style="font-size:40px;line-height:44px;font-weight:bold;color:#3730a3;">{{ $json.body.totalCategories }}</div>
+            <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#64748b;padding-top:4px;">Catégories</div>
+          </td>
+        </tr>
+      </table>
+    </td></tr>
+
+    <!-- Répartition par catégorie -->
+    <tr><td style="padding:24px 36px 0 36px;">
+      <div style="font-size:18px;font-weight:bold;color:#0f172a;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">Répartition par catégorie</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        {{ $json.body.booksByCategory.map(c => '<tr><td style="padding:12px 0 4px 0;font-size:14px;color:#1e293b;">' + c.category + '</td><td align="right" style="padding:12px 0 4px 0;font-size:14px;font-weight:bold;color:#1e293b;">' + c.total + '</td></tr><tr><td colspan="2" style="padding:0 0 4px 0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#e2e8f0;border-radius:4px;"><tr><td width="' + Math.max(2, Math.round(c.total * 100 / Math.max(...$json.body.booksByCategory.map(x => x.total)))) + '%" height="8" bgcolor="#4f46e5" style="background-color:#4f46e5;border-radius:4px;font-size:0;line-height:0;">&nbsp;</td><td style="font-size:0;line-height:0;">&nbsp;</td></tr></table></td></tr>').join('') || '<tr><td style="padding:12px 0;font-size:14px;color:#64748b;">Aucune donnée.</td></tr>' }}
+      </table>
+      <div style="font-size:12px;color:#94a3b8;padding-top:10px;">Un livre peut appartenir à plusieurs catégories : le total par catégorie peut dépasser le nombre de livres.</div>
+    </td></tr>
+
+    <!-- Auteurs les plus représentés -->
+    <tr><td style="padding:28px 36px 8px 36px;">
+      <div style="font-size:18px;font-weight:bold;color:#0f172a;padding-bottom:4px;border-bottom:2px solid #e2e8f0;">Auteurs les plus représentés</div>
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+        {{ $json.body.topAuthors.map((a, i) => '<tr><td width="40" style="padding:12px 0;border-bottom:1px solid #f1f5f9;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="28" height="28" align="center" bgcolor="' + (i === 0 ? '#3730a3' : '#e0e7ff') + '" style="background-color:' + (i === 0 ? '#3730a3' : '#e0e7ff') + ';border-radius:14px;font-size:13px;font-weight:bold;color:' + (i === 0 ? '#ffffff' : '#3730a3') + ';">' + (i + 1) + '</td></tr></table></td><td style="padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:15px;color:#0f172a;">' + a.author + '</td><td align="right" style="padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#64748b;white-space:nowrap;"><b style="color:#0f172a;">' + a.total + '</b> ' + (a.total > 1 ? 'livres' : 'livre') + '</td></tr>').join('') || '<tr><td style="padding:12px 0;font-size:14px;color:#64748b;">Aucune donnée.</td></tr>' }}
+      </table>
+    </td></tr>
+
+    <!-- Pied de page -->
+    <tr><td style="padding:24px 36px 32px 36px;">
+      <div style="border-top:1px solid #e2e8f0;padding-top:16px;font-size:12px;line-height:18px;color:#94a3b8;">
+        Rapport généré automatiquement par n8n à partir de l'API Library. Merci de ne pas répondre à ce message.
+      </div>
+    </td></tr>
+
+  </table>
+
+</td></tr>
+</table>
+</body>
+</html>
