@@ -138,6 +138,50 @@ class BookRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * Répartition des livres par catégorie, de la plus fournie à la moins fournie.
+     *
+     * Un livre pouvant porter plusieurs catégories, la somme des totaux peut
+     * dépasser le nombre de livres. Les catégories sans livre sont absentes.
+     *
+     * @return list<array{category: string, total: int|string}> Total brut renvoyé par le SGBD, à convertir en int
+     */
+    public function findCategoryDistribution(): array
+    {
+        return $this->createQueryBuilder('b')
+            ->select('c.name AS category')
+            ->addSelect('COUNT(b.id) AS total')
+            ->innerJoin('b.categories', 'c')
+            ->groupBy('c.id, c.name')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('c.name', 'ASC')
+            ->getQuery()
+            ->getArrayResult();
+    }
+
+    /**
+     * Auteurs les plus représentés dans le catalogue.
+     *
+     * Le tri est déterministe (total décroissant puis nom croissant) pour
+     * que deux appels successifs renvoient le même rapport.
+     *
+     * @param int $limit Nombre maximum d'auteurs retournés
+     *
+     * @return list<array{author: string, total: int|string}> Total brut renvoyé par le SGBD, à convertir en int
+     */
+    public function findTopAuthors(int $limit = 5): array
+    {
+        return $this->createQueryBuilder('b')
+            ->select('b.author AS author')
+            ->addSelect('COUNT(b.id) AS total')
+            ->groupBy('b.author')
+            ->orderBy('total', 'DESC')
+            ->addOrderBy('b.author', 'ASC')
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getArrayResult();
+    }
+
     public function findTopReservedBooks(int $limit = 5):array
     {
         return $this->createQueryBuilder('b')

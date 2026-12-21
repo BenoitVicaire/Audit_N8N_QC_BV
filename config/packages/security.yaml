@@ -9,10 +9,24 @@ security:
                 class: App\Entity\User
                 property: email
 
+        # Utilisateur technique pour les clients machine (n8n) : aucun compte en base.
+        api_user_provider:
+            memory:
+                users:
+                    api_client: { roles: ['ROLE_API'] }
+
     firewalls:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+
+        # API consommée par n8n : sans session, authentification par jeton Bearer.
+        api:
+            pattern: ^/api
+            stateless: true
+            provider: api_user_provider
+            access_token:
+                token_handler: App\Security\StatsAccessTokenHandler
 
         main:
             lazy: true
@@ -27,4 +41,5 @@ security:
                 target: app_home
 
     access_control: 
+     - { path: ^/api, roles: ROLE_API }
      - { path: ^/admin, roles: ROLE_ADMIN }
