@@ -18,7 +18,37 @@ services:
       - database_data:/var/lib/mysql:rw
 ###< doctrine/doctrine-bundle ###
 
+  # Outil d'automatisation du scénario A (rapport statistique hebdomadaire).
+  # Interface : http://localhost:5678
+  n8n:
+    # Version épinglée pour que l'installation soit reproductible (audit croisé).
+    image: docker.n8n.io/n8nio/n8n:3.6.8
+    ports:
+      # Exposé uniquement sur le poste, pas sur le réseau local.
+      - "127.0.0.1:5678:5678"
+    environment:
+      # Fuseau du Schedule Trigger (par défaut America/New_York).
+      GENERIC_TIMEZONE: Europe/Paris
+      TZ: Europe/Paris
+      # Pas d'envoi de télémétrie à l'éditeur.
+      N8N_DIAGNOSTICS_ENABLED: "false"
+    # Permet à n8n de joindre l'API Symfony lancée sur le poste :
+    # http://host.docker.internal:8000/api/stats
+    # Mailpit est joignable par le nom du service : mailer:1025
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:5678/healthz || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    volumes:
+      # Workflows, credentials, base SQLite et clé de chiffrement : ne pas supprimer.
+      - n8n_data:/home/node/.n8n
+
 volumes:
 ###> doctrine/doctrine-bundle ###
   database_data:
 ###< doctrine/doctrine-bundle ###
+  n8n_data:
