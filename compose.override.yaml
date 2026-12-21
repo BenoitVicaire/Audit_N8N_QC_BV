@@ -3,9 +3,8 @@ services:
 ###> doctrine/doctrine-bundle ###
   database:
     ports:
-      - "5432"
-    labels:
-      com.symfony.server.service-ignore: "true"
+      # 3307 côté PC : le 3306 est souvent déjà pris par un autre MySQL local.
+      - "127.0.0.1:3307:3306"
 ###< doctrine/doctrine-bundle ###
 
 ###> symfony/mailer ###

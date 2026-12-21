@@ -47,7 +47,7 @@
             {% if deleteForm %}
                 <twig:ConfirmDeleteForm 
                 :form="deleteForm" 
-                message="Supprimer le livre" />
+                :message="'Supprimer le livre « ' ~ book.title ~ ' » ?'" />
             {% endif %}
         </div>
 
