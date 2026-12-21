@@ -57,9 +57,9 @@ Le `-d memory_limit=-1` évite une erreur de mémoire au téléchargement du bin
 
 ### 9. Lancer le serveur
 ```bash
-symfony serve -d
+symfony serve -d --no-tls
 ```
-L'adresse est affichée dans le terminal (en général https://127.0.0.1:8000). Pour l'arrêter : `symfony server:stop`.
+L'option `--no-tls` sert le site en **HTTP** (`http://127.0.0.1:8000`). Elle est nécessaire pour n8n : le conteneur ne fait pas confiance au certificat HTTPS local de Symfony et recevrait une redirection `307` suivie d'une erreur de certificat. Pour un usage sans n8n, `symfony serve -d` (HTTPS) fonctionne aussi. Pour l'arrêter : `symfony server:stop` (voir le dépannage n8n si le port reste occupé).
 
 ### Raccourcis Composer
 | Commande | Effet |
@@ -140,7 +140,6 @@ docker compose up -d --wait
 ```
 Pour démarrer n8n seul : `docker compose up -d --wait n8n`.
 
-> Si un fichier `docker-compose.yml` est encore présent dans le dépôt, indiquez les fichiers explicitement : `docker compose -f compose.yaml -f compose.override.yaml up -d --wait`.
 
 ### 2. Vérifier l'installation
 | Vérification | Commande | Résultat attendu |
@@ -160,12 +159,14 @@ Les identifiants se saisissent dans n8n (**Credentials → Add credential**), ja
 **API de statistiques** — type *Header Auth* :
 | Champ | Valeur |
 |---|---|
+| Nom du credential (en haut de la fenêtre) | `Library API Token` |
 | Name | `Authorization` |
 | Value | `Bearer ` suivi du jeton `API_STATS_TOKEN` de votre `.env.local` |
 
 **Envoi des e-mails (Mailpit)** — type *SMTP* :
 | Champ | Valeur |
 |---|---|
+| Nom du credential (en haut de la fenêtre) | `Mailpit local` |
 | Host | `mailer` (nom du service Docker de Mailpit) |
 | Port | `1025` |
 | SSL/TLS | désactivé |
@@ -184,9 +185,51 @@ Le bouton de test du credential SMTP doit réussir. Les e-mails envoyés par n8n
 
 > Si `symfony serve` tourne en **HTTPS** (certificat local installé avec `symfony server:ca:install`), n8n ne fait pas confiance à ce certificat : appelez l'API en `http://`, ou lancez le serveur avec `symfony serve -d --no-tls`.
 
-### 6. Importer ou exporter le workflow
-- **Importer** : dans n8n, créer un workflow vide, puis menu **⋯ → Import from File** et choisir le fichier JSON. Associer ensuite les credentials créés à l'étape 4 aux nœuds qui les utilisent (ils ne voyagent pas avec le fichier).
-- **Exporter** : menu **⋯ → Download**. Avant de committer le fichier, vérifier qu'il ne contient ni jeton, ni mot de passe, ni donnée personnelle.
+### 6. Importer les workflows
+Deux workflows sont versionnés dans le dossier `n8n/` :
+
+| Fichier | Rôle |
+|---|---|
+| `n8n/Rapport_hebdo_stats_Library.json` | **Workflow principal.** Un *Manual Trigger* (test) et un *Schedule Trigger* (chaque lundi, 13 h, fuseau `Europe/Paris`) appellent `GET /api/stats`. Une condition (*If*) vérifie le code `200` et la présence de `totalBooks`. Si elle est vraie, le rapport HTML est mis en forme puis envoyé à Mailpit. Sinon, une alerte `[ALERTE]` part à l'équipe technique. |
+| `n8n/Alerte_erreur_workflows.json` | **Workflow d'erreur.** Un *Error Trigger* envoie un e-mail `[ERREUR]` quand le workflow principal plante (par exemple API éteinte ou Mailpit injoignable). |
+
+Les exports sont **assainis** : ils ne contiennent ni jeton, ni mot de passe, ni identifiant d'instance. Ils référencent seulement les credentials par leur nom. Les adresses e-mail (`@library.test`) sont fictives.
+
+**Prérequis** : les étapes 1 à 5 (serveur Symfony lancé avec `--no-tls`, n8n démarré, compte propriétaire créé) et les deux credentials de l'étape 4, nommés exactement `Library API Token` et `Mailpit local`.
+
+**Procédure** — importer d'abord le workflow d'erreur, pour pouvoir le sélectionner ensuite :
+
+1. **Workflow d'erreur** : dans n8n, **Create workflow**, puis menu **⋯ → Import from File** et choisir `n8n/Alerte_erreur_workflows.json`.
+   - Ouvrir le nœud **Send an Email** et sélectionner le credential `Mailpit local`.
+   - Enregistrer (`Ctrl+S`). Ce workflow n'a pas besoin d'être activé.
+2. **Workflow principal** : créer un nouveau workflow vide, **⋯ → Import from File**, choisir `n8n/Rapport_hebdo_stats_Library.json`.
+   - Nœud **HTTP Request** : sélectionner le credential `Library API Token`.
+   - Nœuds **Send an Email** et **Alert API error** : sélectionner le credential `Mailpit local`.
+   - Les credentials ne voyagent pas dans le fichier : tant qu'ils ne sont pas choisis, les nœuds restent en erreur.
+3. **Rattacher le workflow d'erreur** : dans le workflow principal, **⋯ → Settings → Error workflow**, choisir `Alerte erreur workflows`, puis **Save**. Cette liaison n'est pas incluse dans l'export (elle repose sur un identifiant propre à chaque instance).
+4. Enregistrer, puis **activer** le workflow principal (interrupteur en haut à droite) pour que le *Schedule Trigger* s'exécute tout seul.
+
+**Vérification** (sur un jeu de données de test) :
+
+| Test | Action | Résultat attendu |
+|---|---|---|
+| Nominal | **Execute workflow** (ou **Execute step** sur le *Manual Trigger*) | Branche `true` du nœud *API Ok ?* ; un e-mail « Rapport hebdomadaire - Library » dans Mailpit (http://localhost:8025) |
+| Jeton refusé | Remplacer la valeur du credential par un faux jeton, relancer | Branche `false` ; un e-mail `[ALERTE]` avec le code `401`. **Remettre le vrai jeton ensuite.** |
+| API éteinte | Arrêter le serveur Symfony, laisser le *Schedule Trigger* s'exécuter (workflow activé ; pour tester, régler temporairement l'intervalle sur « Minutes ») | Exécution en erreur dans **Executions** ; un e-mail `[ERREUR]` envoyé par le workflow d'erreur |
+
+L'*Error Trigger* ne réagit pas à une exécution manuelle : le test « API éteinte » exige donc le workflow principal activé. Une fois les tests faits, remettre le *Schedule Trigger* sur « Semaines » (lundi, 13 h) et vider la boîte Mailpit.
+
+### 6 bis. Exporter une modification
+Après toute modification dans n8n, le fichier du dépôt ne change pas tout seul : il faut **ré-exporter**.
+
+1. Dans le workflow : **⋯ → Download**, puis remplacer le fichier correspondant dans `n8n/`.
+2. **Assainir** le JSON avant de le committer :
+   - supprimer `"id"`, `"versionId"` et tout le bloc `"meta"` (dont `instanceId`) ;
+   - supprimer les `"webhookId"` des nœuds d'e-mail ;
+   - supprimer `"errorWorkflow"` dans `settings` ;
+   - vider `"pinData"` (données épinglées) et passer `"active"` à `false` ;
+   - ne laisser aucun jeton : `Select-String -Path n8n\*.json -Pattern 'Bearer|instanceId|webhookId|versionId'` ne doit rien afficher.
+3. Vérifier que le JSON reste valide : `node -e "JSON.parse(require('fs').readFileSync('n8n/Rapport_hebdo_stats_Library.json','utf8')); console.log('JSON valide')"`. Une erreur indique presque toujours une virgule oubliée.
 
 ### 7. Données, sauvegarde et réinitialisation
 - `docker compose down` arrête les conteneurs **et garde** les workflows.
@@ -203,4 +246,6 @@ Le bouton de test du credential SMTP doit réussir. Les e-mails envoyés par n8n
 - **Le workflow ne joint pas l'API** (`ECONNREFUSED`) : le serveur Symfony n'est pas lancé (`symfony serve -d`), ou l'URL utilise `localhost` au lieu de `host.docker.internal`.
 - **`401` dans le nœud HTTP Request** : credential absent, jeton différent de celui du `.env.local`, ou valeur sans le préfixe `Bearer `.
 - **Le Schedule Trigger se déclenche à la mauvaise heure** : vérifier `GENERIC_TIMEZONE` et le fuseau dans les paramètres du workflow (**⋯ → Settings → Timezone**).
-- **L'*Error Trigger* ne se déclenche pas** : il ne réagit qu'aux exécutions **automatiques** ; le workflow doit être publié, une exécution manuelle ne le déclenche pas.
+- **L'*Error Trigger* ne se déclenche pas** : il ne réagit qu'aux exécutions **automatiques** ; le workflow doit être publié, une exécution manuelle ne le déclenche pas. Vérifier aussi que **Settings → Error workflow** du workflow principal pointe bien vers `Alerte erreur workflows` (cette liaison n'est pas dans l'import).
+- **Un nœud est en erreur juste après l'import** (« credential not found » ou icône rouge) : les credentials ne sont pas dans le fichier. Rouvrir le nœud et sélectionner `Library API Token` (HTTP Request) ou `Mailpit local` (nœuds d'e-mail).
+- **`symfony server:stop` n'a pas coupé le serveur** : `symfony server:status` peut afficher « Not Running » alors qu'un autre `symfony serve` écoute encore. Vérifier avec `netstat -ano | findstr :8000`, puis `Stop-Process -Id <pid>`.

@@ -1,0 +1,246 @@
+{
+  "name": "Rapport hebdo stats Library",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "72f1a0d9-b220-4e1f-8d2d-ab8defbd4c22",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://host.docker.internal:8000/api/stats?topAuthors=5",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ee985a03-cdfc-48d2-9037-1ec74f22a47a",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "doqgfmXKY7oUzqwy",
+          "name": "Library API Token"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a7e10b5e-e912-4b43-91ef-af440f31892c",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "62accac0-ea61-481b-81fb-cfecb47299cb",
+              "leftValue": "={{ $json.body.totalBooks }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "2547ec5d-a3b1-4767-bc17-7ef5e33169fc",
+      "name": "API Ok ?"
+    },
+    {
+      "parameters": {
+        "html": "<!DOCTYPE html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light\">\n<title>Rapport hebdomadaire de la bibliothèque</title>\n</head>\n<body style=\"margin:0;padding:0;background-color:#f1f5f9;\">\n<!-- Texte d'aperçu affiché par les clients mail à côté de l'objet -->\n<div style=\"display:none;max-height:0;overflow:hidden;opacity:0;color:#f1f5f9;\">{{ $json.body.totalBooks }} livres, {{ $json.body.totalCategories }} catégories : le point de la semaine sur le catalogue.</div>\n\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#f1f5f9;\">\n<tr><td align=\"center\" style=\"padding:32px 12px;\">\n\n  <table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"width:100%;max-width:600px;background-color:#ffffff;border-radius:12px;border:1px solid #e2e8f0;font-family:Segoe UI,Helvetica,Arial,sans-serif;color:#0f172a;\">\n\n    <!-- En-tête -->\n    <tr><td style=\"background-color:#3730a3;border-radius:12px 12px 0 0;padding:32px 36px;\">\n      <div style=\"font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#c7d2fe;font-weight:bold;\">Library</div>\n      <div style=\"font-size:26px;line-height:32px;font-weight:bold;color:#ffffff;padding-top:6px;\">Rapport hebdomadaire du catalogue</div>\n      <div style=\"font-size:14px;color:#c7d2fe;padding-top:8px;\">{{ DateTime.fromISO($json.body.generatedAt).setZone('Europe/Paris').setLocale('fr').toFormat(\"cccc d LLLL yyyy 'à' HH'h'mm\") }}</div>\n    </td></tr>\n\n    <!-- Chiffres clés -->\n    <tr><td style=\"padding:28px 36px 8px 36px;\">\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n        <tr>\n          <td width=\"48%\" align=\"center\" style=\"background-color:#eef2ff;border-radius:10px;padding:22px 8px;\">\n            <div style=\"font-size:40px;line-height:44px;font-weight:bold;color:#3730a3;\">{{ $json.body.totalBooks }}</div>\n            <div style=\"font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#64748b;padding-top:4px;\">Livres</div>\n          </td>\n          <td width=\"4%\">&nbsp;</td>\n          <td width=\"48%\" align=\"center\" style=\"background-color:#eef2ff;border-radius:10px;padding:22px 8px;\">\n            <div style=\"font-size:40px;line-height:44px;font-weight:bold;color:#3730a3;\">{{ $json.body.totalCategories }}</div>\n            <div style=\"font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#64748b;padding-top:4px;\">Catégories</div>\n          </td>\n        </tr>\n      </table>\n    </td></tr>\n\n    <!-- Répartition par catégorie -->\n    <tr><td style=\"padding:24px 36px 0 36px;\">\n      <div style=\"font-size:18px;font-weight:bold;color:#0f172a;padding-bottom:4px;border-bottom:2px solid #e2e8f0;\">Répartition par catégorie</div>\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n        {{ $json.body.booksByCategory.map(c => '<tr><td style=\"padding:12px 0 4px 0;font-size:14px;color:#1e293b;\">' + c.category + '</td><td align=\"right\" style=\"padding:12px 0 4px 0;font-size:14px;font-weight:bold;color:#1e293b;\">' + c.total + '</td></tr><tr><td colspan=\"2\" style=\"padding:0 0 4px 0;\"><table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"background-color:#e2e8f0;border-radius:4px;\"><tr><td width=\"' + Math.max(2, Math.round(c.total * 100 / Math.max(...$json.body.booksByCategory.map(x => x.total)))) + '%\" height=\"8\" bgcolor=\"#4f46e5\" style=\"background-color:#4f46e5;border-radius:4px;font-size:0;line-height:0;\">&nbsp;</td><td style=\"font-size:0;line-height:0;\">&nbsp;</td></tr></table></td></tr>').join('') || '<tr><td style=\"padding:12px 0;font-size:14px;color:#64748b;\">Aucune donnée.</td></tr>' }}\n      </table>\n      <div style=\"font-size:12px;color:#94a3b8;padding-top:10px;\">Un livre peut appartenir à plusieurs catégories : le total par catégorie peut dépasser le nombre de livres.</div>\n    </td></tr>\n\n    <!-- Auteurs les plus représentés -->\n    <tr><td style=\"padding:28px 36px 8px 36px;\">\n      <div style=\"font-size:18px;font-weight:bold;color:#0f172a;padding-bottom:4px;border-bottom:2px solid #e2e8f0;\">Auteurs les plus représentés</div>\n      <table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\">\n        {{ $json.body.topAuthors.map((a, i) => '<tr><td width=\"40\" style=\"padding:12px 0;border-bottom:1px solid #f1f5f9;\"><table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td width=\"28\" height=\"28\" align=\"center\" bgcolor=\"' + (i === 0 ? '#3730a3' : '#e0e7ff') + '\" style=\"background-color:' + (i === 0 ? '#3730a3' : '#e0e7ff') + ';border-radius:14px;font-size:13px;font-weight:bold;color:' + (i === 0 ? '#ffffff' : '#3730a3') + ';\">' + (i + 1) + '</td></tr></table></td><td style=\"padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:15px;color:#0f172a;\">' + a.author + '</td><td align=\"right\" style=\"padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px;color:#64748b;white-space:nowrap;\"><b style=\"color:#0f172a;\">' + a.total + '</b> ' + (a.total > 1 ? 'livres' : 'livre') + '</td></tr>').join('') || '<tr><td style=\"padding:12px 0;font-size:14px;color:#64748b;\">Aucune donnée.</td></tr>' }}\n      </table>\n    </td></tr>\n\n    <!-- Pied de page -->\n    <tr><td style=\"padding:24px 36px 32px 36px;\">\n      <div style=\"border-top:1px solid #e2e8f0;padding-top:16px;font-size:12px;line-height:18px;color:#94a3b8;\">\n        Rapport généré automatiquement par n8n à partir de l'API Library. Merci de ne pas répondre à ce message.\n      </div>\n    </td></tr>\n\n  </table>\n\n</td></tr>\n</table>\n</body>\n</html>\n"
+      },
+      "type": "n8n-nodes-base.html",
+      "typeVersion": 1.3,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "5fa7a558-b58f-4ea9-a6d9-4a2376a4cc54",
+      "name": "Mise en forme du rapport"
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@library.test",
+        "toEmail": "responsable@library.test",
+        "subject": "Rapport hebdomadaire - Library",
+        "html": "={{ $json.html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "35d68261-9f31-4cde-9bc1-783d3a2fd78b",
+      "name": "Send an Email",
+      "credentials": {
+        "smtp": {
+          "id": "PX4y9infAGie9K9d",
+          "name": "Mailpit local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "n8n@library.test",
+        "toEmail": "equipe-technique@library.test",
+        "subject": "[ALERTE] Rapport hebdomadaire non généré",
+        "emailFormat": "text",
+        "text": "=Le rapport hebdomadaire n'a pas pu être généré.\n\nCode HTTP reçu par n8n : {{ $json.statusCode }}\nWorkflow : {{ $workflow.name }}\nExécution : {{ $execution.id }}\n\nVérifier que l'API Symfony est démarrée et que le jeton du credential est valide.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        672,
+        96
+      ],
+      "id": "ac9fd000-0934-46b7-9908-e4750878ec30",
+      "name": "Alert API error",
+      "credentials": {
+        "smtp": {
+          "id": "PX4y9infAGie9K9d",
+          "name": "Mailpit local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 13
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -208
+      ],
+      "id": "0fd3d63e-f25f-4e57-9657-567f7315c40d",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "API Ok ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API Ok ?": {
+      "main": [
+        [
+          {
+            "node": "Mise en forme du rapport",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Alert API error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mise en forme du rapport": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
