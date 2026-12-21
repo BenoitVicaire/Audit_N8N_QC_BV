@@ -1,0 +1,22 @@
+info:
+  name: get token
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: http://127.0.0.1:8001/api/login_check
+  body:
+    type: json
+    data: |-
+      {
+        "username":
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

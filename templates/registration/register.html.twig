@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block body %}
+<h1>Inscription</h1>
+{{ form_start(registrationForm) }}
+    {{ form_label(registrationForm.email)}}
+    <div>{{ form_widget(registrationForm.email)}}</div>
+    {{ form_errors(registrationForm.email)}}
+    {{ form_label(registrationForm.plainPassword.first)}}
+    <div>{{ form_widget(registrationForm.plainPassword.first)}}</div>
+    {{ form_errors(registrationForm.plainPassword.first)}}
+    {{ form_label(registrationForm.plainPassword.second)}}
+    <div>{{ form_widget(registrationForm.plainPassword.second)}}</div>
+    {{ form_errors(registrationForm.plainPassword.second)}}
+    {{ form_label(registrationForm.firstname)}}
+    <div>{{ form_widget(registrationForm.firstname)}}</div>
+    {{ form_errors(registrationForm.firstname)}}
+    {{ form_label(registrationForm.lastname)}}
+    <div>{{ form_widget(registrationForm.lastname)}}</div>
+    {{ form_errors(registrationForm.lastname)}}
+    {{ form_label(registrationForm.icon)}}
+    <div>{{ form_widget(registrationForm.icon)}}</div>
+    {{ form_errors(registrationForm.icon)}}
+    {{ form_row(registrationForm.agreeTerms) }}
+    {{ form_rest(registrationForm) }}
+{{ form_end(registrationForm) }}
+<twig:Toast />
+{% endblock %}

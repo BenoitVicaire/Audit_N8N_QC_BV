@@ -1,0 +1,13 @@
+{% apply inline_css(source('@styles/email.css')) %}
+
+
+<h1>Activation de votre compte</h1>
+<h2>De  {{ expediteur }}</h2>
+<p>
+    Nom : {{ destinataire.firstname }} . {{ destinataire.lastname }}
+    Email du compte à activer : {{ destinataire.email }}
+</p>
+
+<a href="{{ path('app_home') }}">Activer votre compte</a>
+
+{% endapply %}

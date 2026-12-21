@@ -1,0 +1,12 @@
+{# templates/email/modele/email.html.twig #}
+{% apply inline_css(source('@styles/email.css')) %}
+
+
+<h1>Welcome {{ destinataire }}!</h1>
+
+
+<p>
+   email du destinataire : {{ expediteur }}
+</p>
+
+{% endapply %}

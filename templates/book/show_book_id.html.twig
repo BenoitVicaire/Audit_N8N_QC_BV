@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+{% block title %}{{ book ? book.title : 'Livre introuvable' }} · Bibliothèque{% endblock %}
+{% block body %}
+<a class="btn btn-ghost btn-sm mb-6" href="{{ path('app_books') }}"><span aria-hidden="true">←</span> Retour aux
+    livres</a>
+{% if book %}
+<article class="card border border-base-300 bg-base-100 shadow-sm">
+    <div class="card-body gap-8 p-6 sm:p-10">
+        <header>
+            <p class="mb-3 text-sm font-medium uppercase tracking-widest text-base-content/50">Détail du livre</p>
+            <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{{ book.title }}</h1>
+            <p class="mt-3 text-lg text-base-content/60">Par {{ book.author }}</p>
+        </header>
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <section class="lg:col-span-2">
+                <h2 class="mb-4 text-lg font-semibold">Résumé</h2>
+                <p class="whitespace-pre-line leading-8 text-base-content/75">{{ book.resume ?: 'Aucun résumé
+                    disponible.' }}</p>
+            </section>
+            <aside class="rounded-box bg-base-200 p-6">
+                <h2 class="mb-5 font-semibold">Informations</h2>
+                <dl class="space-y-5 text-sm">
+                    <div>
+                        <dt class="mb-1 text-base-content/60">Date de publication</dt>
+                        <dd class="font-medium">{{ book.publishAt ? book.publishAt|date('d/m/Y') : 'Non renseignée' }}
+                        </dd>
+                    </div>
+                    {# {% for user in book.users %}    
+                    <div>
+                        <dt class="mb-1 text-base-content/60">Propriétaire</dt>
+                        <dd class="font-medium">{% if user %}<a class="link link-hover"
+                                href="{{ path('app_user', {id: user.id}) }}">{{ user.firstname }} {{
+                                user.lastname }}</a>{% else %}Non renseigné{% endif %}</dd>
+                    </div>
+                    {% endfor %} #}
+                </dl>
+                <h3 class="mb-3 mt-6 text-sm text-base-content/60">Catégories</h3>
+                <ul class="flex flex-wrap gap-2">{% for category in book.categories %}<li><a
+                            class="badge badge-outline h-auto min-h-7 py-1" href="">{{ category.name }}</a></li>{% else
+                    %}<li class="text-sm text-base-content/60">Aucune catégorie</li>{% endfor %}</ul>
+            </aside>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+            <a class="btn btn-neutral btn-sm" href="{{ path('app_book_edit', {id: book.id}) }}"
+                aria-label="Modifie {{ book.title }}">Modifier
+            </a>
+            {% if deleteForm %}
+                <twig:ConfirmDeleteForm 
+                :form="deleteForm" 
+                message="Supprimer le livre" />
+            {% endif %}
+        </div>
+
+    </div>
+</article>
+{% else %}
+<div class="rounded-box border border-base-300 bg-base-100 p-10 text-center">
+    <h1 class="text-2xl font-semibold">Livre introuvable</h1>
+    <p class="mt-3 text-base-content/60">Ce livre n’existe pas dans la bibliothèque.</p>
+</div>
+{% endif %}
+{% endblock %}

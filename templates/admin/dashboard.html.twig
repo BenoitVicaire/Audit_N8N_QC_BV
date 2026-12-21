@@ -1,0 +1,115 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}
+Statistiques de la bibliothèque
+{% endblock %}
+
+{% block main %}
+<p>Bienvenue sur le tableau de bord de Book Library.</p>
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Nombre total de livres</h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.totalBooks }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Nombre total de Livres réservés</h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.reservedBooks }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Nombre total de livres non réservés</h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.unreservedBooks }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Nombre total de réservations</h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.totalReservations }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Nombre total d'utilisateurs </h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.totalUsers }}</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Nombre total dde Catégories </h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.totalCategories }}</p>
+            </div>
+        </div>
+    </div>
+   <div class="col-12 col-md-6 col-xl-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h6">Taux de réservation </h2>
+                <p class="fs-2 fw-bold mb-0">{{ stats.reservationRate }} %</p>
+            </div>
+        </div>
+    </div>
+   
+    {# TODO : ajouter les autres cartes #}
+</div>
+
+<h2>Livres par catégorie</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Catégorie</th>
+            <th>Nombre de livres</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in stats.booksByCategory %}
+            <tr>
+                <td>{{ row.category }}</td>
+                <td>{{ row.total }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="2">Aucune donnée disponible.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+
+<h2>Top 5 des Livres réservés</h2>
+<table class="table">
+    <thead>
+        <tr>
+            <th>id</th>
+            <th>Titre</th>
+            <th>Nombre total de réservations</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for row in stats.topReservedBooks %}
+            <tr>
+                <td>{{ row.id }}</td>
+                <td>{{ row.title }}</td>
+                <td>{{ row.total }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="2">Aucune donnée disponible.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends 'base.html.twig' %}
+{% block title %}Accueil · Bibliothèque{% endblock %}
+{% block body %}
+
+{% for formation in formations %}
+    <twig:FormationCard 
+    :title="formation.title"
+    :description="formation.description"
+    />
+{% endfor %}
+<twig:Alert 
+:message="messages[0]" />
+<twig:Alert 
+:message="messages[1]" 
+:type="types[1]" />
+<twig:Alert 
+:message="messages[2]" 
+:type="types[2]" />
+
+{# Badge #}
+<twig:Badge
+label="Validé"
+/>
+<twig:Badge
+label="Ajouté avec success"
+variant="primary"
+year="2025"/>
+{% endblock %}
