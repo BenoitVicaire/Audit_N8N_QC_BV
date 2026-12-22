@@ -22,7 +22,6 @@ Créer le fichier `.env.local` (ignoré par git) avec un jeton aléatoire pour l
 ```bash
 php -r "file_put_contents('.env.local', 'API_STATS_TOKEN=' . bin2hex(random_bytes(32)) . PHP_EOL, FILE_APPEND);"
 ```
-> Sous Windows PowerShell, évitez `> .env.local` : il ajoute une marque d'encodage que Symfony refuse.
 
 Démarrer MySQL, Mailpit et n8n, puis préparer la base :
 ```bash

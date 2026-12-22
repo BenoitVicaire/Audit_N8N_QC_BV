@@ -1,6 +1,7 @@
 # Créer un workflow n8n : guide rapide
+Guide de création d'un workflow de rapport hebdomadaire.
 
-Ce guide reprend, en version courte, la construction du workflow de rapport hebdomadaire. Prérequis : n8n est installé et les deux credentials existent (voir la section 3 du [README](../README.md)).
+Prérequis : n8n est installé et les deux credentials existent.
 
 ## 1. Créer le workflow et son déclencheur
 1. Sur http://localhost:5678, **Create workflow**, puis donner un nom en haut à gauche.
@@ -24,6 +25,7 @@ Ajouter un nœud **HTTP Request** après le déclencheur :
 Cliquer sur **Execute step** : l'onglet **Output** doit afficher `statusCode: 200` et la réponse dans `body`.
 
 ## 3. Ajouter une condition
+Noeud qui verifie le status de la réponse de l'API et si les données sont exploitables :
 Ajouter un nœud **If** avec deux conditions combinées en **AND** :
 - `{{ $json.statusCode }}` est égal à `200` ;
 - `{{ $json.body.totalBooks }}` existe (*is not empty*).
@@ -31,7 +33,7 @@ Ajouter un nœud **If** avec deux conditions combinées en **AND** :
 La sortie **true** continue vers le rapport, la sortie **false** vers l'alerte.
 
 ## 4. Mettre en forme et envoyer le rapport (branche true)
-1. Nœud **HTML**, mode *Generate HTML Template* : écrire le rapport en tableaux HTML avec des styles en ligne (les e-mails n'acceptent pas Tailwind ni daisyUI). Les expressions lisent la réponse, par exemple `{{ $json.body.totalBooks }}` ou `{{ $json.body.topAuthors.map(a => a.author).join(', ') }}`.
+1. Nœud **HTML**, mode *Generate HTML Template* : écrire le rapport en tableaux HTML. Les expressions lisent la réponse, par exemple `{{ $json.body.totalBooks }}` ou `{{ $json.body.topAuthors.map(a => a.author).join(', ') }}`.
 2. Nœud **Send Email** : credential `Mailpit local`, destinataire fictif (`responsable@library.test`), sujet « Rapport hebdomadaire - Library », *Email Format* HTML, contenu `{{ $json.html }}`.
 
 ## 5. Envoyer une alerte (branche false)
@@ -44,11 +46,11 @@ Nœud **Send Email** relié à la sortie **false** : destinataire `equipe-techni
 ## 7. Tester et activer
 | Test | Résultat attendu |
 |---|---|
-| **Execute workflow** avec l'API en marche | Branche true ; e-mail du rapport dans Mailpit (http://localhost:8025) |
-| Faux jeton dans le credential | Branche false ; e-mail `[ALERTE]` avec le code `401` (remettre le vrai jeton ensuite) |
+| **Execute workflow** avec l'API en marche | Branche true : e-mail du rapport dans Mailpit (http://localhost:8025) |
+| Faux jeton dans le credential | Branche false : e-mail `[ALERTE]` avec le code `401` (remettre le vrai jeton ensuite) |
 | Serveur Symfony arrêté, workflow **activé** | Exécution en erreur dans **Executions** ; e-mail `[ERREUR]` |
 
-L'*Error Trigger* ne réagit qu'aux exécutions automatiques : pour tester l'erreur, activez le workflow (interrupteur en haut à droite) et mettez temporairement le Schedule Trigger sur un intervalle d'une minute. Remettez la fréquence hebdomadaire ensuite.
+L'*Error Trigger* ne réagit qu'aux exécutions automatiques : pour tester l'erreur, activez le workflow (interrupteur en haut à droite / publish) et mettez temporairement le Schedule Trigger sur un intervalle d'une minute. Remettez la fréquence hebdomadaire ensuite.
 
 ## 8. Exporter dans le dépôt
 1. **⋯ → Download**, puis remplacer le fichier dans `n8n/`.
