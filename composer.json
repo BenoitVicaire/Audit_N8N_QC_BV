@@ -115,7 +115,7 @@
         ],
         "dev": [
             "@db:up",
-            "symfony serve"
+            "symfony serve --no-tls"
         ]
     },
     "conflict": {
