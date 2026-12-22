@@ -123,7 +123,6 @@
       ],
       "id": "35d68261-9f31-4cde-9bc1-783d3a2fd78b",
       "name": "Send an Email",
-      "webhookId": "fd19fb07-c9f5-4bfd-b3b0-db80a1c6e496",
       "credentials": {
         "smtp": {
           "id": "PX4y9infAGie9K9d",
@@ -148,7 +147,6 @@
       ],
       "id": "ac9fd000-0934-46b7-9908-e4750878ec30",
       "name": "Alert API error",
-      "webhookId": "6b990028-dba9-48ec-b533-5048571b7373",
       "credentials": {
         "smtp": {
           "id": "PX4y9infAGie9K9d",
@@ -180,79 +178,7 @@
       "name": "Schedule Trigger"
     }
   ],
-  "pinData": {
-    "HTTP Request": [
-      {
-        "json": {
-          "body": {
-            "generatedAt": "2026-12-22T13:29:24+00:00",
-            "totalBooks": 50,
-            "totalCategories": 11,
-            "booksByCategory": [
-              {
-                "category": "Classique",
-                "total": 19
-              },
-              {
-                "category": "Science Fiction",
-                "total": 14
-              },
-              {
-                "category": "Fantastique",
-                "total": 10
-              },
-              {
-                "category": "Polar",
-                "total": 8
-              },
-              {
-                "category": "Roman",
-                "total": 7
-              },
-              {
-                "category": "Thriller",
-                "total": 7
-              },
-              {
-                "category": "Roman historique",
-                "total": 5
-              },
-              {
-                "category": "Science",
-                "total": 5
-              },
-              {
-                "category": "Essai",
-                "total": 4
-              },
-              {
-                "category": "Biographique",
-                "total": 1
-              },
-              {
-                "category": "Contes",
-                "total": 1
-              }
-            ]
-          },
-          "headers": {
-            "cache-control": "no-store, private",
-            "content-type": "application/json",
-            "date": "Tue, 22 Dec 2026 13:29:24 GMT",
-            "server": "symfony-cli/5.22.2",
-            "x-debug-token": "f3d23e",
-            "x-debug-token-link": "http://host.docker.internal:8000/_profiler/f3d23e",
-            "x-powered-by": "PHP/8.5.12",
-            "x-robots-tag": "noindex",
-            "connection": "close",
-            "transfer-encoding": "chunked"
-          },
-          "statusCode": 200,
-          "statusMessage": "OK"
-        }
-      }
-    ]
-  },
+  "pinData": {},
   "connections": {
     "When clicking ‘Execute workflow’": {
       "main": [
@@ -317,21 +243,12 @@
       ]
     }
   },
-  "active": true,
+  "active": false,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate",
     "timeSavedMode": "fixed",
     "callerPolicy": "workflowsFromSameOwner",
-    "availableInMCP": false,
-    "errorWorkflow": "T8QW0GgIaoBskTcb"
-  },
-  "versionId": "242a7d95-b3e0-4e5d-b142-4000310f81d9",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "2211f17b11d2f8ed95cd550620115d46f0b36a1939b9ef9086fd0c4797810b38"
-  },
-  "nodeGroups": [],
-  "id": "VxqBNpkRuuw4TdyD",
-  "tags": []
+    "availableInMCP": false
+  }
 }
