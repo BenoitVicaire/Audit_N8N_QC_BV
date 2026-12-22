@@ -104,7 +104,7 @@ Fonctionnement : chaque lundi à 13 h (Europe/Paris), le workflow appelle `GET /
 
 Dans un nœud n8n, `localhost` désigne le conteneur lui-même : l'API se joint par `http://host.docker.internal:8000/api/stats` et Mailpit par `mailer:1025`.
 
-Pour créer ou modifier un workflow, puis l'exporter proprement dans le dépôt, voir [docs/GUIDE_WORKFLOW_N8N.md](docs/GUIDE_WORKFLOW_N8N.md).
+Pour créer ou modifier un workflow, puis l'exporter dans le dépôt, voir [docs/GUIDE_WORKFLOW_N8N.md](docs/GUIDE_WORKFLOW_N8N.md).
 
 ## 4. Dépannage
 

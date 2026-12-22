@@ -25,12 +25,16 @@ Ajouter un nœud **HTTP Request** après le déclencheur :
 Cliquer sur **Execute step** : l'onglet **Output** doit afficher `statusCode: 200` et la réponse dans `body`.
 
 ## 3. Ajouter une condition
-Noeud qui verifie le status de la réponse de l'API et si les données sont exploitables :
-Ajouter un nœud **If** avec deux conditions combinées en **AND** :
-- `{{ $json.statusCode }}` est égal à `200` ;
-- `{{ $json.body.totalBooks }}` existe (*is not empty*).
+Ajouter un nœud **If** : il vérifie le statut de la réponse de l'API et que les données sont exploitables. Ses quatre conditions sont combinées en **AND** :
 
-La sortie **true** continue vers le rapport, la sortie **false** vers l'alerte.
+| Valeur | Type → opération | Pourquoi |
+|---|---|---|
+| `{{ $json.statusCode }}` | Number → *is equal to* `200` | L'API a répondu sans erreur |
+| `{{ $json.body.totalBooks }}` | Number → *exists* | Le corps contient bien les statistiques |
+| `{{ $json.body.booksByCategory }}` | Array → *exists* | Champ lu par le nœud HTML |
+| `{{ $json.body.topAuthors }}` | Array → *exists* | Champ lu par le nœud HTML |
+
+La sortie **true** continue vers le rapport, la sortie **false** vers l'alerte. Sans les deux dernières conditions, une réponse 200 incomplète passerait le If et ferait planter le nœud HTML : l'équipe recevrait un `[ERREUR]` technique au lieu d'une `[ALERTE]` claire.
 
 ## 4. Mettre en forme et envoyer le rapport (branche true)
 1. Nœud **HTML**, mode *Generate HTML Template* : écrire le rapport en tableaux HTML. Les expressions lisent la réponse, par exemple `{{ $json.body.totalBooks }}` ou `{{ $json.body.topAuthors.map(a => a.author).join(', ') }}`.
